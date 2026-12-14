@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17465f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Mi Agenda</title>
+<style>
+:root{--p:#17465f;--p2:#2b7899;--soft:#e8f3f7;--bg:#f3f6f8;--card:#fff;--line:#dde6ea;--text:#24333d;--muted:#6f7e88;--green:#23805a;--gsoft:#e2f4ea;--orange:#cf7728;--osoft:#fff0df;--red:#bd4b4b;--rsoft:#fde9e9;--violet:#7550a6;--vsoft:#f0e9fb}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{font-size:16px}
+.hidden{display:none!important}
+/* Login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,var(--p),var(--p2))}
+.login{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:24px;box-shadow:0 20px 50px #0003}
+.login h1{margin:0 0 4px;color:var(--p)}.login p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.msg{font-size:13px;margin-top:10px;min-height:18px}.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.link{background:none;border:0;color:var(--p2);font-size:13px;padding:8px 0;cursor:pointer;text-decoration:underline}
+/* Layout */
+.app{max-width:900px;margin:auto;padding-bottom:96px}
+header{position:sticky;top:0;z-index:10;padding:14px 16px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-radius:0 0 22px 22px;box-shadow:0 6px 20px #17465f33}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px}.head h1{margin:0;font-size:21px}.head small{opacity:.8;font-size:12px}
+.head-right{display:flex;align-items:center;gap:7px}
+.status{font-size:11px;padding:6px 9px;border-radius:20px;background:#ffffff26;white-space:nowrap}.status.ok{background:#dff5e9;color:#176844}.status.warn{background:#fff0df;color:#9a5410}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid #ffffff40;background:#ffffff1f;color:#fff;cursor:pointer;font-size:17px}
+main{padding:14px}.view{display:none}.view.active{display:block;animation:f .15s ease}@keyframes f{from{opacity:0;transform:translateY(3px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px #23333d0b}
+.card h2{margin:0 0 4px;font-size:19px}.card h3{margin:0 0 10px;font-size:16px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+label.lbl{display:block;font-size:12px;font-weight:700;color:#53636d;margin:0 0 6px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#6aa6c4;box-shadow:0 0 0 3px #4b8eb520}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+.field{margin-bottom:11px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.fit{flex:0 0 auto}
+.btn{border:0;border-radius:11px;min-height:42px;padding:9px 14px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}
+.btn.soft{background:var(--soft);color:var(--p)}.btn.red{background:var(--rsoft);color:var(--red)}.btn.sm{min-height:34px;padding:6px 10px;font-size:13px}.full{width:100%}
+.btn:active{transform:scale(.98)}
+.datebar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:12px}
+.datebar .center{text-align:center}.datebar strong{display:block;text-transform:capitalize;font-size:16px}
+.datebar .navb{height:42px;border:0;border-radius:12px;background:var(--soft);color:var(--p);font-size:22px;font-weight:700;cursor:pointer}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+.pill input{display:none}.pill span{display:inline-block;padding:7px 11px;border:1px solid var(--line);border-radius:20px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;background:#fff}
+.pill input:checked+span{background:var(--soft);border-color:var(--p2);color:var(--p)}.pill.pend input:checked+span{background:var(--osoft);border-color:var(--orange);color:var(--orange)}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{padding:12px 13px;border:1px solid var(--line);border-left:5px solid var(--p);border-radius:13px;background:#fff}
+.item.pending{border-left-color:var(--orange)}.item.done{border-left-color:var(--green);background:#fbfefc}.item.done .text{text-decoration:line-through;color:#7d8a83}
+.item .date{font-size:11px;color:var(--muted);font-weight:600}.text{white-space:pre-wrap;line-height:1.45;margin:3px 0 2px;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.chip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--p)}
+.chip.cat{background:var(--vsoft);color:var(--violet)}.chip.warn{background:var(--osoft);color:var(--orange)}.chip.ok{background:var(--gsoft);color:var(--green)}.chip.tag{background:#eef1f3;color:#56656f}
+.actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:9px}.actions button{border:0;border-radius:8px;padding:6px 9px;background:#eef2f4;color:#4f606b;font-size:12px;font-weight:600;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:14px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.summary div{padding:10px 4px;background:var(--soft);border-radius:12px;text-align:center}.summary strong{display:block;color:var(--p);font-size:19px}.summary span{font-size:11px;color:var(--muted)}
+.group{margin-bottom:16px}.group h4{margin:0 0 8px;font-size:14px;color:var(--p);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px}
+.count{font-size:11px;background:var(--soft);padding:3px 8px;border-radius:20px}
+.notice{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--osoft);color:#8b4d12;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.tablewrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1px solid #edf1f3;text-align:left;vertical-align:middle}th{font-size:11px;color:var(--muted);text-transform:uppercase}
+.paytable td input[type=text],.paytable td input[type=number]{padding:8px}.paytable .c-paid{width:56px;text-align:center}.paytable .c-del{width:40px}
+.paytable input[type=checkbox],.plantgrid input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);cursor:pointer}
+tr.paid td{background:#f3fbf7}tr.paid .concept{color:var(--green);text-decoration:line-through}
+.delx{border:0;background:#eef2f4;border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--muted)}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.total{padding:11px;border-radius:12px;background:#eef3f5}.total span{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}.total strong{font-size:16px;color:var(--p)}.total.g{background:var(--gsoft)}.total.g strong{color:var(--green)}.total.o{background:var(--osoft)}.total.o strong{color:var(--orange)}
+.progress{height:9px;background:#e8edef;border-radius:20px;overflow:hidden;margin-top:12px}.bar{height:100%;background:var(--green);width:0;transition:width .25s}
+.plantgrid{min-width:560px}.plantgrid th.d,.plantgrid td.d{text-align:center;width:42px}.plantgrid th.d.today{color:var(--p);background:var(--soft);border-radius:8px 8px 0 0}.plantgrid td.d.today{background:#f4fafc}
+.pname{font-weight:700}.pinfo{font-size:12px;color:var(--muted);line-height:1.4;margin-top:3px;max-width:260px}.pinfo b{color:#53636d}
+.grouprow td{background:#f6f8f9;font-weight:700;color:var(--p);font-size:13px}
+.last{font-size:12px;white-space:nowrap}.last.alert{color:var(--orange);font-weight:700}
+.filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}.filters button{white-space:nowrap}
+.filters button.on{background:var(--p);color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#fffffff5;border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+nav button{border:0;background:transparent;border-radius:11px;padding:6px 1px;color:#7a8790;font-size:10px;font-weight:700;cursor:pointer;position:relative}nav button.active{background:var(--soft);color:var(--p)}nav b{display:block;font-size:20px;line-height:1.2}
+.badge{position:absolute;top:1px;left:calc(50% + 6px);background:var(--orange);color:#fff;border-radius:10px;font-size:9px;padding:1px 5px;border:2px solid #fff}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:90vh;box-shadow:0 25px 60px #0004}dialog::backdrop{background:#14232d99}
+.dlg{padding:18px;overflow:auto;max-height:90vh}.dlg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dlg-head h3{margin:0}
+.tagline{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.tagitem{display:inline-flex;align-items:center;gap:6px;background:#eef2f4;border-radius:9px;padding:6px 9px;font-size:13px}.tagitem button{border:0;background:none;color:var(--red);font-weight:900;cursor:pointer;padding:0 2px}
+.sep{height:1px;background:var(--line);margin:16px 0}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}main{padding:11px}.card{padding:14px}.totals{grid-template-columns:1fr 1fr}.totals .total:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView" class="login-wrap">
+  <form id="loginForm" class="login">
+    <h1>Mi Agenda</h1>
+    <p>Ingresá con tu email y contraseña. Tus datos se sincronizan entre celular y computadora.</p>
+    <div class="field"><label class="lbl" for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label class="lbl" for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn full" type="submit">Ingresar</button>
+    <button class="link" type="button" id="resetBtn">Olvidé mi contraseña</button>
+    <div id="loginMsg" class="msg" aria-live="polite"></div>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="app hidden">
+  <header>
+    <div class="head">
+      <div><h1>Mi Agenda</h1><small>Agenda · Temas · Pagos · Plantas</small></div>
+      <div class="head-right">
+        <span id="status" class="status">Conectando…</span>
+        <button class="iconbtn" type="button" data-act="open-settings" title="Configuración" aria-label="Configuración">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- DIARIA -->
+    <section id="v-daily" class="view active">
+      <div class="card">
+        <div class="datebar">
+          <button class="navb" type="button" data-act="day-prev" aria-label="Día anterior">‹</button>
+          <div class="center"><strong id="dayLabel"></strong><button class="link" type="button" data-act="day-today">Ir a hoy</button></div>
+          <button class="navb" type="button" data-act="day-next" aria-label="Día siguiente">›</button>
+        </div>
+        <div id="carryNotice"></div>
+        <div class="field"><label class="lbl" for="dText">Nota o tarea</label><textarea id="dText" placeholder="¿Qué querés registrar?"></textarea></div>
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="dCat">Categoría</label><select id="dCat"></select></div>
+          <div class="field"><label class="lbl" for="dTopic">Tema</label>
+            <div class="row"><select id="dTopic"></select><button class="btn soft sm fit" type="button" data-act="quick-topic" data-src="d" title="Agregar tema">＋</button></div>
+          </div>
+        </div>
+        <label class="lbl">Etiquetas</label>
+        <div id="dTags" class="pills"></div>
+        <button class="btn full" type="button" data-act="add-daily">Guardar en el día</button>
+      </div>
+      <div class="card">
+        <h3>Hoja del día <span id="dayCount" class="count">0</span></h3>
+        <div id="dayList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- POR TEMAS -->
+    <section id="v-topics" class="view">
+      <div class="card">
+        <h2>Por temas</h2>
+        <p class="sub">Consolidado de lo escrito cada día y de las notas sin fecha.</p>
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="fCat">Categoría</label><select id="fCat"></select></div>
+          <div class="field"><label class="lbl" for="fTopic">Tema</label><select id="fTopic"></select></div>
+          <div class="field"><label class="lbl" for="fState">Estado</label>
+            <select id="fState"><option value="">Todos</option><option value="pending">Pendientes</option><option value="done">Hechos</option><option value="notes">Solo notas sin fecha</option></select></div>
+          <div class="field"><label class="lbl" for="fText">Buscar</label><input id="fText" type="search" placeholder="Palabra clave…"></div>
+        </div>
+        <div class="summary"><div><strong id="sTotal">0</strong><span>Registros</span></div><div><strong id="sPend">0</strong><span>Pendientes</span></div><div><strong id="sNotes">0</strong><span>Sin fecha</span></div></div>
+        <button class="btn soft full" type="button" data-act="toggle-note">＋ Nota sin fecha</button>
+        <div id="noteForm" class="hidden" style="margin-top:12px">
+          <div class="field"><textarea id="nText" placeholder="Nota general del tema…"></textarea></div>
+          <div class="grid2">
+            <div class="field"><select id="nCat"></select></div>
+            <div class="field"><div class="row"><select id="nTopic"></select><button class="btn soft sm fit" type="button" data-act="quick-topic" data-src="n">＋</button></div></div>
+          </div>
+          <div id="nTags" class="pills"></div>
+          <button class="btn full" type="button" data-act="add-note">Guardar nota</button>
+        </div>
+      </div>
+      <div class="card"><div id="topicList"></div></div>
+    </section>
+
+    <!-- PENDIENTES -->
+    <section id="v-pending" class="view">
+      <div class="card">
+        <h2>Temas pendientes</h2>
+        <p class="sub">Todo lo marcado como pendiente y todavía no resuelto. Los más antiguos primero.</p>
+        <div id="pendFilters" class="filters"></div>
+        <div id="pendList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- PAGOS -->
+    <section id="v-payments" class="view">
+      <div class="card">
+        <div class="datebar">
+          <button class="navb" type="button" data-act="month-prev" aria-label="Mes anterior">‹</button>
+          <div class="center"><strong id="monthLabel"></strong><button class="link" type="button" data-act="month-today">Mes actual</button></div>
+          <button class="navb" type="button" data-act="month-next" aria-label="Mes siguiente">›</button>
+        </div>
+        <p class="sub" style="text-align:center">Un mes nuevo copia los conceptos y montos del mes anterior, sin marcar como pagados.</p>
+        <div class="tablewrap">
+          <table class="paytable">
+            <thead><tr><th>Concepto</th><th>Monto</th><th class="c-paid">Pagado</th><th class="c-del"></th></tr></thead>
+            <tbody id="payRows"></tbody>
+          </table>
+        </div>
+        <button class="btn soft full" style="margin-top:12px" type="button" data-act="pay-add">＋ Agregar concepto</button>
+        <div class="totals">
+          <div class="total"><span>Total del mes</span><strong id="tTotal">$ 0</strong></div>
+          <div class="total g"><span>Pagado</span><strong id="tPaid">$ 0</strong></div>
+          <div class="total o"><span>Falta pagar</span><strong id="tLeft">$ 0</strong></div>
+        </div>
+        <div class="progress"><div id="payBar" class="bar"></div></div>
+      </div>
+    </section>
+
+    <!-- PLANTAS -->
+    <section id="v-plants" class="view">
+      <div class="card">
+        <h2>Plantas</h2>
+        <p class="sub">Marcá con un tilde el día que regaste. Tocá el nombre para editar luz y cuidados.</p>
+        <div id="plantFilters" class="filters"></div>
+        <div class="datebar">
+          <button class="navb" type="button" data-act="week-prev" aria-label="Semana anterior">‹</button>
+          <div class="center"><strong id="weekLabel" style="font-size:14px"></strong><button class="link" type="button" data-act="week-today">Esta semana</button></div>
+          <button class="navb" type="button" data-act="week-next" aria-label="Semana siguiente">›</button>
+        </div>
+        <div class="tablewrap"><table class="plantgrid"><thead id="plantHead"></thead><tbody id="plantBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Agregar planta</h3>
+        <div class="grid2">
+          <div class="field"><input id="pName" placeholder="Nombre"></div>
+          <div class="field"><select id="pGroup"><option>Interior</option><option>Exterior</option><option>Huerta</option></select></div>
+          <div class="field"><input id="pLight" placeholder="Necesidad de luz"></div>
+          <div class="field"><input id="pCare" placeholder="Cuidados / riego"></div>
+        </div>
+        <button class="btn full" type="button" data-act="plant-add">Agregar planta</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" type="button" data-act="nav" data-view="v-daily"><b>📅</b>Diaria</button>
+    <button type="button" data-act="nav" data-view="v-topics"><b>🏷️</b>Por temas</button>
+    <button type="button" data-act="nav" data-view="v-pending"><span id="pendBadge" class="badge hidden"></span><b>⏳</b>Pendientes</button>
+    <button type="button" data-act="nav" data-view="v-payments"><b>💳</b>Pagos</button>
+    <button type="button" data-act="nav" data-view="v-plants"><b>🌿</b>Plantas</button>
+  </nav>
+</div>
+
+<!-- EDITAR REGISTRO -->
+<dialog id="editDlg"><div class="dlg">
+  <div class="dlg-head"><h3>Editar registro</h3><button class="delx" type="button" data-act="close-dlg">✕</button></div>
+  <div class="field"><textarea id="eText"></textarea></div>
+  <div class="grid2">
+    <div class="field"><label class="lbl" for="eDate">Fecha (vacía = nota sin fecha)</label><input id="eDate" type="date"></div>
+    <div class="field"><label class="lbl" for="eCat">Categoría</label><select id="eCat"></select></div>
+    <div class="field"><label class="lbl" for="eTopic">Tema</label><select id="eTopic"></select></div>
+  </div>
+  <div id="eTags" class="pills"></div>
+  <button class="btn full" type="button" data-act="save-edit">Guardar cambios</button>
+</div></dialog>
+
+<!-- CONFIGURACIÓN -->
+<dialog id="setDlg"><div class="dlg">
+  <div class="dlg-head"><h3>Configuración</h3><button class="delx" type="button" data-act="close-dlg">✕</button></div>
+  <label class="lbl">Categorías</label>
+  <div id="setCats" class="tagline"></div>
+  <div class="row"><input id="newCat" placeholder="Nueva categoría"><button class="btn soft sm fit" type="button" data-act="add-cat">Agregar</button></div>
+  <div class="sep"></div>
+  <label class="lbl">Temas (dentro de cada categoría)</label>
+  <div id="setTopics"></div>
+  <div class="row"><select id="newTopicCat"></select><input id="newTopic" placeholder="Nuevo tema"><button class="btn soft sm fit" type="button" data-act="add-topic">Agregar</button></div>
+  <div class="sep"></div>
+  <label class="lbl">Etiquetas (además de "Pendiente")</label>
+  <div id="setTags" class="tagline"></div>
+  <div class="row"><input id="newTag" placeholder="Nueva etiqueta"><button class="btn soft sm fit" type="button" data-act="add-tag">Agregar</button></div>
+  <div class="sep"></div>
+  <button class="btn soft full" type="button" data-act="export">Descargar copia de seguridad (JSON)</button>
+  <button class="btn red full" style="margin-top:8px" type="button" data-act="logout">Cerrar sesión</button>
+  <p class="sub" id="userLabel" style="margin-top:10px;text-align:center"></p>
+</div></dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* =====================================================================
+   PEGÁ ACÁ LA CONFIGURACIÓN DE TU PROYECTO FIREBASE
+   (Firebase > Configuración del proyecto > Tus apps > Web)
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBo7LP3Ech0i1LlgkFeA68QZ-hGWerlIT4",
+  authDomain: "meragenda.firebaseapp.com",
+  projectId: "meragenda",
+  storageBucket: "meragenda.firebasestorage.app",
+  messagingSenderId: "287023198643",
+  appId: "1:287023198643:web:acd5460a2d9fe2d95d1bc6"
+};
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+if (firebaseConfig.apiKey === "PEGAR_AQUI") {
+  $("loginMsg").className = "msg err";
+  $("loginMsg").textContent = "Falta pegar la configuración de Firebase en index.html.";
+}
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = initializeFirestore(fbApp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+
+/* ---------- Datos iniciales ---------- */
+const DEFAULT_SETTINGS = {
+  categories: ["YPF", "Personal"],
+  topics: [
+    { name: "Argentina LNG", category: "YPF" }, { name: "+6 MTPA", category: "YPF" },
+    { name: "Costos / CAPEX", category: "YPF" }, { name: "Reuniones", category: "YPF" },
+    { name: "Casa", category: "Personal" }, { name: "Trámites", category: "Personal" },
+    { name: "Entrenamiento", category: "Personal" }, { name: "Salud", category: "Personal" }
+  ],
+  tags: ["Importante", "Seguimiento"]
+};
+const DEFAULT_PAYMENTS = ["Alquiler", "Expensas", "Alquiler garage", "Limpieza", "Luz", "Gas", "Internet"];
+const DEFAULT_PLANTS = [
+  ["Philodendron Xanadu", "Interior", "Luz indirecta brillante; sin sol directo fuerte", "Regar cuando se sequen los primeros 3-5 cm del sustrato"],
+  ["Dracaena", "Interior", "Luz indirecta media a brillante; tolera poca luz", "Dejar secar la mitad superior; sensible al exceso de agua"],
+  ["Aglaonema", "Interior", "Luz indirecta baja a media", "Regar cuando la capa superior esté seca; evitar frío y corrientes"],
+  ["Yuca", "Interior", "Mucha luz; tolera algo de sol directo", "Riego espaciado; dejar secar bien entre riegos"],
+  ["Ficus elastica Tineke", "Interior", "Luz indirecta brillante (mantiene el variegado)", "Regar al secarse los primeros 3-5 cm; limpiar hojas"],
+  ["Ficus altissima", "Interior", "Luz indirecta brillante; algo de sol suave", "Humedad moderada constante, sin encharcar"],
+  ["Philodendron Birkin", "Interior", "Luz indirecta brillante", "Regar cuando se seque la superficie; le gusta la humedad ambiente"],
+  ["Exterior", "Exterior", "Según cada planta", "Registro general de riego de plantas exteriores"],
+  ["Huerta", "Huerta", "6 h o más de sol según cultivo", "Revisar humedad seguido; en verano puede requerir riego diario"]
+];
+
+/* ---------- Utilidades ---------- */
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parse = s => new Date(s + "T12:00:00");
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const mondayOf = s => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+const shiftMonth = (m, n) => { const d = new Date(m + "-15T12:00:00"); d.setMonth(d.getMonth() + n); return iso(d).slice(0, 7); };
+const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const money = n => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(+n || 0);
+const fmtLong = s => new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(parse(s));
+const fmtShort = s => new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "2-digit", month: "short" }).format(parse(s));
+const fmtMonth = m => new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(new Date(m + "-15T12:00:00"));
+const today = () => iso(new Date());
+
+/* ---------- Estado ---------- */
+const S = {
+  uid: null, settings: structuredClone(DEFAULT_SETTINGS), entries: [], plants: [], payRows: [],
+  day: today(), month: today().slice(0, 7), week: mondayOf(today()),
+  pendCat: "", plantGroup: "Todas", editId: null, unsubs: [], payUnsub: null, pendingWrites: false
+};
+const uDoc = (...p) => doc(db, "users", S.uid, ...p);
+const uCol = name => collection(db, "users", S.uid, name);
+
+/* ---------- Estado de sincronización ---------- */
+function setStatus() {
+  const el = $("status");
+  if (!navigator.onLine) { el.textContent = "Sin conexión · se sincroniza luego"; el.className = "status warn"; }
+  else if (S.pendingWrites) { el.textContent = "Guardando…"; el.className = "status"; }
+  else { el.textContent = "Sincronizada ✓"; el.className = "status ok"; }
+}
+addEventListener("online", setStatus); addEventListener("offline", setStatus);
+const fail = err => { console.error(err); alert("No se pudo guardar: " + (err.code || err.message)); };
+
+/* ---------- Login ---------- */
+$("loginForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const msg = $("loginMsg"); msg.className = "msg"; msg.textContent = "Ingresando…";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); msg.textContent = ""; }
+  catch (e) {
+    msg.className = "msg err";
+    msg.textContent = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(e.code)
+      ? "Email o contraseña incorrectos." : e.code === "auth/too-many-requests" ? "Demasiados intentos. Esperá unos minutos."
+      : e.code === "auth/unauthorized-domain" ? "Este dominio no está autorizado en Firebase (Authentication > Configuración > Dominios autorizados)."
+      : "Error: " + (e.code || e.message);
+  }
+});
+$("resetBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim(), msg = $("loginMsg");
+  if (!email) { msg.className = "msg err"; msg.textContent = "Escribí tu email arriba y volvé a tocar el enlace."; return; }
+  try { await sendPasswordResetEmail(auth, email); msg.className = "msg ok"; msg.textContent = "Te enviamos un email para restablecer la contraseña."; }
+  catch (e) { msg.className = "msg err"; msg.textContent = "No se pudo enviar: " + (e.code || e.message); }
+});
+
+onAuthStateChanged(auth, async user => {
+  S.unsubs.forEach(u => u()); S.unsubs = []; if (S.payUnsub) { S.payUnsub(); S.payUnsub = null; }
+  if (!user) { $("app").classList.add("hidden"); $("loginView").classList.remove("hidden"); return; }
+  S.uid = user.uid;
+  $("userLabel").textContent = "Sesión: " + user.email;
+  $("loginView").classList.add("hidden"); $("app").classList.remove("hidden");
+  try { await seedIfNeeded(); } catch (e) { console.warn("Seed:", e); }
+  subscribe(); renderAll();
+});
+
+async function seedIfNeeded() {
+  const ref = uDoc("meta", "settings");
+  const snap = await getDoc(ref);
+  if (snap.exists()) return;
+  const b = writeBatch(db);
+  b.set(ref, DEFAULT_SETTINGS);
+  DEFAULT_PLANTS.forEach(([name, group, light, care], i) => b.set(doc(uCol("plants")), { name, group, light, care, waterings: [], order: i }));
+  await b.commit();
+}
+
+function subscribe() {
+  S.unsubs.push(onSnapshot(uDoc("meta", "settings"), snap => {
+    if (snap.exists()) S.settings = { ...structuredClone(DEFAULT_SETTINGS), ...snap.data() };
+    fillSelects(); renderAll();
+  }));
+  S.unsubs.push(onSnapshot(uCol("entries"), { includeMetadataChanges: true }, snap => {
+    S.entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    S.pendingWrites = snap.metadata.hasPendingWrites; setStatus();
+    renderDaily(); renderTopics(); renderPending();
+  }, e => console.error(e)));
+  S.unsubs.push(onSnapshot(uCol("plants"), snap => {
+    S.plants = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+    renderPlants();
+  }));
+  subscribePayments();
+}
+
+/* ---------- Selects ---------- */
+const topicsOf = cat => S.settings.topics.filter(t => t.category === cat).map(t => t.name);
+const opts = (arr, sel) => arr.map(v => `<option${v === sel ? " selected" : ""}>${esc(v)}</option>`).join("");
+function fillTopicSelect(selId, cat, keep) {
+  const list = topicsOf(cat);
+  $(selId).innerHTML = list.length ? opts(list, keep) : `<option value="">(sin temas: tocá ＋)</option>`;
+}
+function tagPills(containerId, prefix, checked = [], pending = false) {
+  $(containerId).innerHTML =
+    `<label class="pill pend"><input type="checkbox" id="${prefix}-pend"${pending ? " checked" : ""}><span>⏳ Pendiente</span></label>` +
+    S.settings.tags.map((t, i) => `<label class="pill"><input type="checkbox" data-tag="${esc(t)}" id="${prefix}-t${i}"${checked.includes(t) ? " checked" : ""}><span>#${esc(t)}</span></label>`).join("");
+}
+const readTags = containerId => [...$(containerId).querySelectorAll("input[data-tag]:checked")].map(i => i.dataset.tag);
+
+function fillSelects() {
+  const cats = S.settings.categories;
+  for (const [c, t] of [["dCat", "dTopic"], ["nCat", "nTopic"]]) {
+    const keepC = cats.includes($(c).value) ? $(c).value : cats[0];
+    const keepT = $(t).value;
+    $(c).innerHTML = opts(cats, keepC); fillTopicSelect(t, keepC, keepT);
+  }
+  const fc = $("fCat").value;
+  $("fCat").innerHTML = `<option value="">Todas</option>` + opts(cats, fc);
+  fillFilterTopic();
+  tagPills("dTags", "d", readTagsSafe("dTags"), $("d-pend")?.checked);
+  tagPills("nTags", "n", readTagsSafe("nTags"), $("n-pend")?.checked);
+}
+function readTagsSafe(id) { return $(id).children.length ? readTags(id) : []; }
+function fillFilterTopic() {
+  const cat = $("fCat").value, keep = $("fTopic").value;
+  const list = cat ? topicsOf(cat) : [...new Set(S.settings.topics.map(t => t.name))];
+  $("fTopic").innerHTML = `<option value="">Todos</option>` + opts(list, keep);
+}
+$("dCat").addEventListener("change", () => fillTopicSelect("dTopic", $("dCat").value));
+$("nCat").addEventListener("change", () => fillTopicSelect("nTopic", $("nCat").value));
+$("eCat").addEventListener("change", () => fillTopicSelect("eTopic", $("eCat").value));
+$("fCat").addEventListener("change", () => { fillFilterTopic(); renderTopics(); });
+["fTopic", "fState"].forEach(id => $(id).addEventListener("change", renderTopics));
+$("fText").addEventListener("input", renderTopics);
+
+/* ---------- Render de registros ---------- */
+function entryHTML(e, showDate = true) {
+  const open = e.pending && !e.done;
+  const age = open && e.date ? daysBetween(e.date, today()) : 0;
+  const chips = [
+    `<span class="chip cat">${esc(e.category)}</span>`, `<span class="chip">${esc(e.topic)}</span>`,
+    ...(e.tags || []).map(t => `<span class="chip tag">#${esc(t)}</span>`),
+    open ? `<span class="chip warn">Pendiente${age > 0 ? " · " + age + " d" : ""}</span>` : "",
+    e.done ? `<span class="chip ok">Hecho</span>` : ""
+  ].join("");
+  return `<article class="item ${e.done ? "done" : open ? "pending" : ""}">
+    ${showDate ? `<div class="date">${e.date ? esc(fmtShort(e.date)) : "📝 Nota sin fecha"}</div>` : ""}
+    <div class="text">${esc(e.text)}</div>
+    <div class="chips">${chips}</div>
+    <div class="actions">
+      <button type="button" data-act="e-done" data-id="${e.id}">${e.done ? "↩ Reabrir" : "✓ Hecho"}</button>
+      ${e.done ? "" : `<button type="button" data-act="e-pend" data-id="${e.id}">${e.pending ? "Quitar pendiente" : "⏳ Pendiente"}</button>`}
+      <button type="button" data-act="e-edit" data-id="${e.id}">Editar</button>
+      <button type="button" data-act="e-del" data-id="${e.id}">Eliminar</button>
+    </div></article>`;
+}
+const openPending = () => S.entries.filter(e => e.pending && !e.done);
+
+function renderDaily() {
+  $("dayLabel").textContent = fmtLong(S.day);
+  const list = S.entries.filter(e => e.date === S.day).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  $("dayCount").textContent = list.length;
+  $("dayList").innerHTML = list.length ? list.map(e => entryHTML(e, false)).join("") : `<div class="empty">📖 Hoja en blanco. Escribí arriba lo primero del día.</div>`;
+  const older = openPending().filter(e => !e.date || e.date < S.day).length;
+  $("carryNotice").innerHTML = S.day === today() && older
+    ? `<div class="notice"><span>Tenés <b>${older}</b> pendiente${older > 1 ? "s" : ""} abierto${older > 1 ? "s" : ""} de días anteriores.</span><button class="btn soft sm" type="button" data-act="nav" data-view="v-pending">Ver</button></div>` : "";
+  const n = openPending().length, b = $("pendBadge");
+  b.textContent = n > 99 ? "99+" : n; b.classList.toggle("hidden", !n);
+}
+
+function renderTopics() {
+  const cat = $("fCat").value, topic = $("fTopic").value, st = $("fState").value, q = $("fText").value.trim().toLowerCase();
+  let list = S.entries.filter(e => (!cat || e.category === cat) && (!topic || e.topic === topic) && (!q || (e.text || "").toLowerCase().includes(q)));
+  if (st === "pending") list = list.filter(e => e.pending && !e.done);
+  if (st === "done") list = list.filter(e => e.done);
+  if (st === "notes") list = list.filter(e => !e.date);
+  $("sTotal").textContent = list.length;
+  $("sPend").textContent = list.filter(e => e.pending && !e.done).length;
+  $("sNotes").textContent = list.filter(e => !e.date).length;
+  if (!list.length) { $("topicList").innerHTML = `<div class="empty">🏷️ No hay registros para este filtro.</div>`; return; }
+  const groups = {};
+  list.forEach(e => (groups[e.category + " › " + e.topic] ??= []).push(e));
+  $("topicList").innerHTML = Object.keys(groups).sort().map(k => {
+    const items = groups[k].sort((a, b) => (b.date || "9999").localeCompare(a.date || "9999") || (b.createdAt || 0) - (a.createdAt || 0));
+    return `<div class="group"><h4>${esc(k)} <span class="count">${items.length}</span></h4><div class="list">${items.map(e => entryHTML(e)).join("")}</div></div>`;
+  }).join("");
+}
+
+function renderPending() {
+  const cats = S.settings.categories;
+  if (S.pendCat && !cats.includes(S.pendCat)) S.pendCat = "";
+  $("pendFilters").innerHTML = ["", ...cats].map(c => {
+    const n = openPending().filter(e => !c || e.category === c).length;
+    return `<button class="btn soft sm${S.pendCat === c ? " on" : ""}" type="button" data-act="pend-cat" data-cat="${esc(c)}">${c ? esc(c) : "Todas"} (${n})</button>`;
+  }).join("");
+  const list = openPending().filter(e => !S.pendCat || e.category === S.pendCat)
+    .sort((a, b) => (a.date || "0000").localeCompare(b.date || "0000") || (a.createdAt || 0) - (b.createdAt || 0));
+  $("pendList").innerHTML = list.length ? list.map(e => entryHTML(e)).join("") : `<div class="empty">✅ No tenés pendientes abiertos.</div>`;
+}
+
+/* ---------- Acciones de registros ---------- */
+async function addEntry(kind) {
+  const p = kind === "daily" ? "d" : "n";
+  const text = $(p + "Text").value.trim(), category = $(p + "Cat").value, topic = $(p + "Topic").value;
+  if (!text) return alert("Escribí una nota o tarea.");
+  if (!topic) return alert("Elegí o agregá un tema.");
+  const data = { text, category, topic, date: kind === "daily" ? S.day : null, tags: readTags(p + "Tags"), pending: $(p + "-pend").checked, done: false, createdAt: Date.now() };
+  $(p + "Text").value = ""; tagPills(p + "Tags", p);
+  if (kind === "note") $("noteForm").classList.add("hidden");
+  setDoc(doc(uCol("entries")), data).catch(fail);
+}
+const findE = id => S.entries.find(e => e.id === id);
+function openEdit(id) {
+  const e = findE(id); if (!e) return; S.editId = id;
+  $("eText").value = e.text; $("eDate").value = e.date || "";
+  const cats = S.settings.categories.includes(e.category) ? S.settings.categories : [...S.settings.categories, e.category];
+  $("eCat").innerHTML = opts(cats, e.category);
+  const tl = topicsOf(e.category); $("eTopic").innerHTML = opts(tl.includes(e.topic) ? tl : [...tl, e.topic], e.topic);
+  tagPills("eTags", "e", e.tags || [], e.pending && !e.done);
+  $("editDlg").showModal();
+}
+function saveEdit() {
+  const text = $("eText").value.trim(); if (!text) return alert("El texto no puede quedar vacío.");
+  const pending = $("e-pend").checked;
+  updateDoc(uDoc("entries", S.editId), { text, date: $("eDate").value || null, category: $("eCat").value, topic: $("eTopic").value, tags: readTags("eTags"), pending, ...(pending ? { done: false } : {}) }).catch(fail);
+  $("editDlg").close();
+}
+
+/* ---------- Pagos ---------- */
+function subscribePayments() {
+  if (S.payUnsub) S.payUnsub();
+  const month = S.month, ref = uDoc("payments", month);
+  S.payRows = []; renderPayments();
+  S.payUnsub = onSnapshot(ref, async snap => {
+    if (month !== S.month) return;
+    if (!snap.exists()) {
+      if (snap.metadata.fromCache && navigator.onLine) return; // esperar respuesta del servidor
+      const rows = await rowsFromPrevious(month);
+      if (month === S.month) setDoc(ref, { rows }).catch(fail);
+      return;
+    }
+    S.payRows = snap.data().rows || []; renderPayments();
+  }, e => console.error(e));
+}
+async function rowsFromPrevious(month) {
+  for (let i = 1; i <= 6; i++) {
+    try {
+      const s = await getDoc(uDoc("payments", shiftMonth(month, -i)));
+      if (s.exists() && (s.data().rows || []).length) return s.data().rows.map(r => ({ id: rid(), concept: r.concept, amount: r.amount, paid: false }));
+    } catch (e) { break; }
+  }
+  return DEFAULT_PAYMENTS.map(concept => ({ id: rid(), concept, amount: "", paid: false }));
+}
+const savePay = () => setDoc(uDoc("payments", S.month), { rows: S.payRows }).catch(fail);
+function renderPayments() {
+  $("monthLabel").textContent = fmtMonth(S.month);
+  $("payRows").innerHTML = S.payRows.length ? S.payRows.map(r => `
+    <tr class="${r.paid ? "paid" : ""}">
+      <td><input type="text" class="concept" value="${esc(r.concept)}" placeholder="Concepto" data-pay="concept" data-id="${r.id}"></td>
+      <td><input type="number" inputmode="decimal" min="0" step="any" value="${esc(r.amount)}" placeholder="$ 0" data-pay="amount" data-id="${r.id}"></td>
+      <td class="c-paid"><input type="checkbox" ${r.paid ? "checked" : ""} data-pay="paid" data-id="${r.id}" aria-label="Pagado"></td>
+      <td class="c-del"><button class="delx" type="button" data-act="pay-del" data-id="${r.id}" aria-label="Eliminar">✕</button></td>
+    </tr>`).join("") : `<tr><td colspan="4" class="empty">Cargando…</td></tr>`;
+  const total = S.payRows.reduce((s, r) => s + (+r.amount || 0), 0);
+  const paid = S.payRows.reduce((s, r) => s + (r.paid ? +r.amount || 0 : 0), 0);
+  $("tTotal").textContent = money(total); $("tPaid").textContent = money(paid); $("tLeft").textContent = money(Math.max(total - paid, 0));
+  $("payBar").style.width = (total > 0 ? Math.min(100, Math.round(paid / total * 100)) : 0) + "%";
+}
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.dataset.pay) {
+    const r = S.payRows.find(x => x.id === t.dataset.id); if (!r) return;
+    const f = t.dataset.pay;
+    r[f] = f === "paid" ? t.checked : f === "amount" ? (t.value === "" ? "" : Math.max(0, +t.value || 0)) : t.value.trim();
+    renderPayments(); savePay();
+  }
+  if (t.dataset.water) {
+    const ref = uDoc("plants", t.dataset.water);
+    updateDoc(ref, { waterings: t.checked ? arrayUnion(t.dataset.date) : arrayRemove(t.dataset.date) }).catch(fail);
+  }
+});
+
+/* ---------- Plantas ---------- */
+const WD = ["L", "M", "M", "J", "V", "S", "D"];
+function renderPlants() {
+  const groups = ["Todas", "Interior", "Exterior", "Huerta"];
+  $("plantFilters").innerHTML = groups.map(g => `<button class="btn soft sm${S.plantGroup === g ? " on" : ""}" type="button" data-act="plant-group" data-g="${g}">${g}</button>`).join("");
+  const days = [...Array(7)].map((_, i) => addDays(S.week, i)), td = today();
+  $("weekLabel").textContent = `${fmtShort(days[0])} al ${fmtShort(days[6])}`;
+  $("plantHead").innerHTML = `<tr><th>Planta</th>${days.map((d, i) => `<th class="d${d === td ? " today" : ""}">${WD[i]}<br>${d.slice(8)}</th>`).join("")}<th>Último riego</th></tr>`;
+  const shown = S.plants.filter(p => S.plantGroup === "Todas" || p.group === S.plantGroup);
+  if (!shown.length) { $("plantBody").innerHTML = `<tr><td colspan="9" class="empty">No hay plantas en este grupo.</td></tr>`; return; }
+  let html = "", lastGroup = "";
+  for (const g of ["Interior", "Exterior", "Huerta"]) {
+    for (const p of shown.filter(x => (x.group || "Interior") === g)) {
+      if (g !== lastGroup && S.plantGroup === "Todas") { html += `<tr class="grouprow"><td colspan="9">${g}</td></tr>`; lastGroup = g; }
+      const w = p.waterings || [], last = [...w].filter(d => d <= td).sort().pop();
+      const since = last ? daysBetween(last, td) : null;
+      html += `<tr>
+        <td><div class="pname"><button class="link" style="padding:0;font-weight:700;color:var(--text);text-decoration:none" type="button" data-act="plant-edit" data-id="${p.id}">${esc(p.name)} ✎</button></div>
+          <div class="pinfo"><b>Luz:</b> ${esc(p.light || "—")}<br><b>Cuidados:</b> ${esc(p.care || "—")}</div></td>
+        ${days.map(d => `<td class="d${d === td ? " today" : ""}"><input type="checkbox" data-water="${p.id}" data-date="${d}" ${w.includes(d) ? "checked" : ""} aria-label="Regado ${d}"></td>`).join("")}
+        <td class="last${since !== null && since >= 10 ? " alert" : ""}">${last ? `${fmtShort(last)}<br>hace ${since} d` : "—"}</td></tr>`;
+    }
+  }
+  $("plantBody").innerHTML = html;
+}
+function addPlant() {
+  const name = $("pName").value.trim(); if (!name) return alert("Ingresá el nombre de la planta.");
+  setDoc(doc(uCol("plants")), { name, group: $("pGroup").value, light: $("pLight").value.trim(), care: $("pCare").value.trim(), waterings: [], order: Date.now() }).catch(fail);
+  ["pName", "pLight", "pCare"].forEach(id => $(id).value = "");
+}
+function editPlant(id) {
+  const p = S.plants.find(x => x.id === id); if (!p) return;
+  const name = prompt("Nombre (dejalo vacío y aceptá para ELIMINAR la planta):", p.name); if (name === null) return;
+  if (!name.trim()) { if (confirm(`¿Eliminar "${p.name}" y su historial de riego?`)) deleteDoc(uDoc("plants", id)).catch(fail); return; }
+  const light = prompt("Necesidad de luz:", p.light || ""); if (light === null) return;
+  const care = prompt("Cuidados:", p.care || ""); if (care === null) return;
+  updateDoc(uDoc("plants", id), { name: name.trim(), light: light.trim(), care: care.trim() }).catch(fail);
+}
+
+/* ---------- Configuración ---------- */
+const saveSettings = () => setDoc(uDoc("meta", "settings"), S.settings).catch(fail);
+function renderSettings() {
+  const s = S.settings;
+  $("setCats").innerHTML = s.categories.map(c => `<span class="tagitem">${esc(c)}<button type="button" data-act="del-cat" data-v="${esc(c)}" aria-label="Eliminar">×</button></span>`).join("");
+  $("setTopics").innerHTML = s.categories.map(c => `<div style="margin-bottom:8px"><small style="color:var(--muted);font-weight:700">${esc(c)}</small><div class="tagline" style="margin:4px 0">${
+    topicsOf(c).map(t => `<span class="tagitem">${esc(t)}<button type="button" data-act="del-topic" data-c="${esc(c)}" data-v="${esc(t)}" aria-label="Eliminar">×</button></span>`).join("") || '<small style="color:var(--muted)">Sin temas</small>'}</div></div>`).join("");
+  $("newTopicCat").innerHTML = opts(s.categories, $("newTopicCat").value);
+  $("setTags").innerHTML = s.tags.map(t => `<span class="tagitem">#${esc(t)}<button type="button" data-act="del-tag" data-v="${esc(t)}" aria-label="Eliminar">×</button></span>`).join("");
+}
+function addTopic(cat, name) {
+  name = (name || "").trim(); if (!name) return false;
+  if (S.settings.topics.some(t => t.category === cat && t.name.toLowerCase() === name.toLowerCase())) { alert("Ese tema ya existe en " + cat); return false; }
+  S.settings.topics.push({ name, category: cat }); saveSettings(); fillSelects(); renderSettings(); return true;
+}
+function exportData() {
+  const data = { exportedAt: new Date().toISOString(), settings: S.settings, entries: S.entries, plants: S.plants };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = `mi-agenda-respaldo-${today()}.json`; a.click();
+}
+
+/* ---------- Navegación y clics ---------- */
+function showView(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+  scrollTo({ top: 0, behavior: "smooth" });
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.id, s = S.settings;
+  switch (b.dataset.act) {
+    case "nav": showView(b.dataset.view); break;
+    case "day-prev": S.day = addDays(S.day, -1); renderDaily(); break;
+    case "day-next": S.day = addDays(S.day, 1); renderDaily(); break;
+    case "day-today": S.day = today(); renderDaily(); break;
+    case "add-daily": addEntry("daily"); break;
+    case "add-note": addEntry("note"); break;
+    case "toggle-note": $("noteForm").classList.toggle("hidden"); break;
+    case "quick-topic": {
+      const p = b.dataset.src, cat = $(p + "Cat").value;
+      const name = prompt(`Nuevo tema para la categoría "${cat}":`);
+      if (addTopic(cat, name)) setTimeout(() => { fillTopicSelect(p + "Topic", cat, name.trim()); }, 0);
+      break;
+    }
+    case "e-done": { const e = findE(id); if (e) updateDoc(uDoc("entries", id), { done: !e.done, ...(!e.done ? { pending: false } : {}) }).catch(fail); break; }
+    case "e-pend": { const e = findE(id); if (e) updateDoc(uDoc("entries", id), { pending: !e.pending }).catch(fail); break; }
+    case "e-edit": openEdit(id); break;
+    case "e-del": if (confirm("¿Eliminar este registro?")) deleteDoc(uDoc("entries", id)).catch(fail); break;
+    case "save-edit": saveEdit(); break;
+    case "close-dlg": b.closest("dialog").close(); break;
+    case "pend-cat": S.pendCat = b.dataset.cat; renderPending(); break;
+    case "month-prev": S.month = shiftMonth(S.month, -1); subscribePayments(); break;
+    case "month-next": S.month = shiftMonth(S.month, 1); subscribePayments(); break;
+    case "month-today": S.month = today().slice(0, 7); subscribePayments(); break;
+    case "pay-add": S.payRows.push({ id: rid(), concept: "", amount: "", paid: false }); renderPayments(); savePay();
+      setTimeout(() => { const ins = document.querySelectorAll("#payRows .concept"); ins[ins.length - 1]?.focus(); }, 50); break;
+    case "pay-del": if (confirm("¿Quitar este concepto de este mes?")) { S.payRows = S.payRows.filter(r => r.id !== id); renderPayments(); savePay(); } break;
+    case "week-prev": S.week = addDays(S.week, -7); renderPlants(); break;
+    case "week-next": S.week = addDays(S.week, 7); renderPlants(); break;
+    case "week-today": S.week = mondayOf(today()); renderPlants(); break;
+    case "plant-group": S.plantGroup = b.dataset.g; renderPlants(); break;
+    case "plant-add": addPlant(); break;
+    case "plant-edit": editPlant(id); break;
+    case "open-settings": renderSettings(); $("setDlg").showModal(); break;
+    case "add-cat": {
+      const v = $("newCat").value.trim(); if (!v) break;
+      if (s.categories.some(c => c.toLowerCase() === v.toLowerCase())) { alert("Esa categoría ya existe."); break; }
+      s.categories.push(v); $("newCat").value = ""; saveSettings(); fillSelects(); renderSettings(); break;
+    }
+    case "del-cat": {
+      const v = b.dataset.v;
+      if (s.categories.length <= 1) { alert("Tiene que quedar al menos una categoría."); break; }
+      if (S.entries.some(e => e.category === v)) { alert("No se puede borrar: hay registros con esta categoría."); break; }
+      if (!confirm(`¿Eliminar la categoría "${v}" y sus temas?`)) break;
+      s.categories = s.categories.filter(c => c !== v); s.topics = s.topics.filter(t => t.category !== v);
+      saveSettings(); fillSelects(); renderSettings(); break;
+    }
+    case "add-topic": if (addTopic($("newTopicCat").value, $("newTopic").value)) $("newTopic").value = ""; break;
+    case "del-topic": {
+      const c = b.dataset.c, v = b.dataset.v;
+      if (S.entries.some(e => e.category === c && e.topic === v)) { alert("No se puede borrar: hay registros con este tema."); break; }
+      s.topics = s.topics.filter(t => !(t.category === c && t.name === v)); saveSettings(); fillSelects(); renderSettings(); break;
+    }
+    case "add-tag": {
+      const v = $("newTag").value.trim().replace(/^#/, ""); if (!v) break;
+      if (v.toLowerCase() === "pendiente" || s.tags.some(t => t.toLowerCase() === v.toLowerCase())) { alert("Esa etiqueta ya existe."); break; }
+      s.tags.push(v); $("newTag").value = ""; saveSettings(); fillSelects(); renderSettings(); break;
+    }
+    case "del-tag": s.tags = s.tags.filter(t => t !== b.dataset.v); saveSettings(); fillSelects(); renderSettings(); break;
+    case "export": exportData(); break;
+    case "logout": $("setDlg").close(); signOut(auth); break;
+  }
+});
+
+function renderAll() { renderDaily(); renderTopics(); renderPending(); renderPayments(); renderPlants(); setStatus(); }
+fillSelects();
+</script>
+</body>
+</html>
